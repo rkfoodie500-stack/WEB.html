@@ -72,50 +72,22 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#81847c;font-size:1
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> <b>RK FOODIE</b>. All rights reserved.</span><span>Official app download portal</span></div></footer>
 <div id="notice" role="status"></div>
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-// Public project URL and publishable key. Never put a Supabase secret/service-role key in this file.
-const SUPABASE_URL = 'https://wiuqxgvgfzjknzlcohkb.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uNA79HePxV__pRf1f58T6g_mQ-EpEfs';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+<script>
 const $ = (id) => document.getElementById(id);
+const APK_URL = './rk-foodie.apk';
+
 $('year').textContent = new Date().getFullYear();
-const showNotice = (message) => { $('notice').textContent = message; $('notice').style.display = 'block'; setTimeout(() => $('notice').style.display = 'none', 4500); };
-$('downloadBtn').addEventListener('click', (event) => {
-  if (!$('downloadBtn').dataset.ready) { event.preventDefault(); showNotice('The official APK has not been uploaded yet. Please check back soon.'); }
-});
-$('heroDownload').addEventListener('click', (event) => {
-  if (!$('downloadBtn').dataset.ready) { event.preventDefault(); $('download').scrollIntoView({behavior:'smooth'}); showNotice('The official APK has not been uploaded yet. Please check back soon.'); }
-});
-function formatBytes(bytes) {
-  if (!bytes) return '—';
-  const units = ['B','KB','MB','GB']; let i=0, n=Number(bytes);
-  while(n>=1024 && i<units.length-1){n/=1024;i++;}
-  return `${n.toFixed(i===0?0:1)} ${units[i]}`;
-}
-async function loadRelease() {
-  const { data, error } = await supabase.from('app_release').select('app_name,tagline,description,version,version_code,file_path,file_size_bytes,release_notes,updated_at,is_published').eq('id','00000000-0000-4000-8000-000000000001').eq('is_published',true).maybeSingle();
-  if (error) { console.error(error); $('version').textContent='Unavailable'; $('downloadStatus').textContent='Release information unavailable'; return; }
-  if (!data) { $('version').textContent='Coming soon'; $('downloadStatus').textContent='No published release yet'; return; }
-  $('appName').textContent = `${data.app_name} for Android`;
-  $('releaseNotes').textContent = data.release_notes || data.description || 'Official RK FOODIE Android app.';
-  $('version').textContent = data.version || '—';
-  $('versionStat').textContent = data.version || 'Latest';
-  $('fileSize').textContent = formatBytes(data.file_size_bytes);
-  $('updated').textContent = data.updated_at ? new Date(data.updated_at).toLocaleDateString() : '—';
-  if (data.file_path) {
-    const { data: urlData } = supabase.storage.from('rk-foodie-apk').getPublicUrl(data.file_path);
-    $('downloadBtn').href = urlData.publicUrl;
-    $('downloadBtn').dataset.ready = 'true';
-    $('downloadBtn').setAttribute('download','RK-FOODIE.apk');
-    $('downloadStatus').textContent = `Ready to download · v${data.version}`;
-  } else {
-    $('downloadStatus').textContent = 'APK upload is pending';
-  }
-}
-loadRelease();
-supabase.channel('rk-foodie-release-live').on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_release',filter:'id=eq.00000000-0000-4000-8000-000000000001'},loadRelease).subscribe();
+$('version').textContent = 'Latest';
+$('versionStat').textContent = 'Latest';
+$('fileSize').textContent = '8.0 MB';
+$('updated').textContent = 'Latest upload';
+$('downloadStatus').textContent = 'Ready to download · Latest version';
+
+$('downloadBtn').href = APK_URL;
+$('downloadBtn').setAttribute('download', 'rk-foodie.apk');
+$('downloadBtn').dataset.ready = 'true';
+$('heroDownload').href = APK_URL;
+$('heroDownload').setAttribute('download', 'rk-foodie.apk');
 </script>
 </body>
 </html>
